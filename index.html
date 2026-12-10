@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英作文・段位認定試験 | Eisakubun Rank Exam</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', 'serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060a12',
+              900: '#0b1120',
+              800: '#111827',
+              700: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.25); }
+      50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.55); }
+    }
+    .gold-glow {
+      animation: goldPulse 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- 上部ヘッダー -->
+  <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center text-navy-950 font-serif font-bold text-lg shadow-md shrink-0">
+          筆
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-slate-100">英作文・段位認定試験</h1>
+            <span id="current-rank-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              挑戦中：五級（中1〜中2基礎）
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">Eisakubun Rank Exam — 80点以上を3問連続達成で段位認定</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+        <!-- 昇格試験ゲージ -->
+        <div class="bg-navy-800 border border-slate-700/90 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-slate-400">昇格ゲージ (80点↑)</div>
+            <div id="streak-gauge" class="flex items-center gap-1.5 mt-1">
+              <span class="w-5 h-2 rounded-full bg-slate-700 transition-all duration-300"></span>
+              <span class="w-5 h-2 rounded-full bg-slate-700 transition-all duration-300"></span>
+              <span class="w-5 h-2 rounded-full bg-slate-700 transition-all duration-300"></span>
+            </div>
+          </div>
+          <span id="streak-count-label" class="text-xs font-bold text-amber-400">0/3</span>
+        </div>
+
+        <!-- API設定ボタン -->
+        <button id="open-api-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+          <svg id="api-status-icon" class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span id="api-status-label">API設定</span>
+        </button>
+
+        <!-- 復習帳ボタン -->
+        <button id="open-review-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-medium">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>復習帳</span>
+          <span id="review-count-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 外部ホスト時の案内バナー（プレビュー外で開かれた場合に自動表示） -->
+    <div id="external-host-banner" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-xs sm:text-sm text-amber-100">
+        <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <span class="font-bold text-amber-300">外部ブラウザ（GitHub Pages等）で起動中：</span>
+          AI採点・新作お題生成を使うには「API設定」からご自身のGemini APIキーを登録し、利用可能モデルを自動取得してください。
+        </div>
+      </div>
+      <button type="button" onclick="openApiModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-navy-950 transition shrink-0">
+        今すぐAPI設定を開く
+      </button>
+    </div>
+
+    <!-- 5段階レベル切替タブ -->
+    <section aria-label="レベル選択">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">試験レベル選択（5段階）</span>
+        <span id="level-summary-text" class="text-xs text-amber-300/90 font-medium">中1〜中2：基本時制・助動詞・不定詞/動名詞の短文</span>
+      </div>
+      <div id="level-tabs-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <!-- JSで5段階タブを生成 -->
+      </div>
+    </section>
+
+    <!-- お題カード -->
+    <section class="bg-navy-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-amber-300 to-amber-600"></div>
+
+      <!-- お題ヘッダー & 生成ボタン -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="card-level-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Lv.1 基礎入門
+          </span>
+          <span id="card-topic-badge" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+            基本時制・助動詞
+          </span>
+          <span id="card-origin-badge" class="text-[11px] text-slate-400">
+            厳選プリセット問題
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="switch-preset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            次のプリセット問題
+          </button>
+          <button id="generate-ai-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 disabled:opacity-50">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span id="generate-ai-label">AIで新作お題を生成</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 日本語問題文ボックス -->
+      <div class="bg-navy-950/90 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+          <span class="font-semibold">【問題】次の日本語の意味を表す英文を記述しなさい。</span>
+          <span id="card-problem-id" class="font-mono text-[11px] text-slate-500">#L1-01</span>
+        </div>
+        <p id="card-prompt-text" class="font-serif text-lg sm:text-xl leading-relaxed text-slate-50 font-semibold">
+          読み込み中...
+        </p>
+        <div id="card-condition-box" class="hidden mt-3 text-xs sm:text-sm text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3.5 py-2">
+        </div>
+      </div>
+
+      <!-- 出題のポイント（ヒント表示トグル） -->
+      <div class="mb-5">
+        <button id="toggle-hint-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-amber-300 transition py-1">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span id="hint-toggle-label">出題のポイント・ヒントを表示する</span>
+        </button>
+        <div id="hint-panel" class="hidden mt-2 bg-slate-800/60 border border-slate-700/80 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed animate-fade-up">
+          <span class="font-bold text-amber-400 mr-1.5">[解答の指針]</span>
+          <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <!-- 英文入力テキストエリア -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <label for="english-input" class="font-semibold text-slate-200">解答欄（英文入力）</label>
+          <div class="flex items-center gap-3 font-mono">
+            <span>単語数: <strong id="word-counter" class="text-amber-300">0</strong> words</span>
+            <span>文字数: <strong id="char-counter" class="text-slate-200">0</strong> chars</span>
+          </div>
+        </div>
+
+        <textarea
+          id="english-input"
+          rows="3"
+          placeholder="ここに英文を入力してください... (Ctrl + Enter / Cmd + Enter で提出可能)"
+          class="w-full bg-navy-950 border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 rounded-xl p-4 text-base sm:text-lg text-slate-100 placeholder-slate-600 outline-none transition resize-y leading-relaxed"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="clear-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+            入力をクリア
+          </button>
+
+          <button id="grade-btn" type="button" class="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-sm sm:text-base bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-navy-950 shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="grade-btn-text">採点する（提出）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ローディング表示 -->
+      <div id="loading-box" class="hidden mt-6 bg-navy-950/95 border border-amber-500/30 rounded-xl p-6 text-center space-y-3 animate-fade-up">
+        <div class="inline-block w-10 h-10 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
+        <p id="loading-title" class="text-sm font-bold text-amber-300">AI試験官が採点・添削を行っています...</p>
+        <p id="loading-sub" class="text-xs text-slate-400">利用可能モデルの確認および英文分析を実行中</p>
+      </div>
+
+      <!-- エラー表示ボックス（再試行ボタン付き） -->
+      <div id="error-box" class="hidden mt-6 bg-rose-950/40 border border-rose-500/50 rounded-xl p-5 space-y-3 animate-fade-up">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="space-y-1 flex-1">
+            <h3 class="text-sm font-bold text-rose-200">AI通信中にエラーが発生しました</h3>
+            <p id="error-detail-text" class="text-xs text-rose-300/95 leading-relaxed whitespace-pre-line">
+              一時的な通信混雑または応答エラーが発生しました。下のボタンから再試行してください。
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button id="error-open-api-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            API設定・モデル確認を開く
+          </button>
+          <button id="retry-action-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white transition">
+            再試行する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI採点結果・3段階リライト添削カード -->
+    <section id="result-card" class="hidden bg-navy-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl space-y-6 animate-fade-up">
+      <!-- 1. 総合スコアと合否バッジ -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-slate-800">
+        <div class="flex items-center gap-4 sm:gap-5">
+          <div id="score-badge-box" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-navy-950 border-2 border-amber-400 flex flex-col items-center justify-center shrink-0">
+            <span class="text-[10px] font-bold tracking-widest text-slate-400">SCORE</span>
+            <div class="flex items-baseline">
+              <span id="score-value" class="text-3xl sm:text-4xl font-bold text-amber-400">0</span>
+              <span class="text-xs text-slate-400 ml-0.5">/100</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="pass-fail-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                合格（80点以上・連続記録 +1）
+              </span>
+              <span id="streak-feedback-text" class="text-xs font-medium text-amber-300"></span>
+            </div>
+            <h2 id="overall-comment-title" class="font-serif text-base sm:text-lg font-bold text-slate-50">
+              採点結果講評
+            </h2>
+            <p class="text-xs text-slate-400">
+              あなたの提出文：<span id="submitted-answer-echo" class="text-slate-200 font-medium italic"></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. 4観点別メーター（各25点満点） -->
+        <div class="grid grid-cols-2 gap-x-5 gap-y-3 bg-navy-950/80 border border-slate-800 rounded-xl p-4 md:w-80 shrink-0">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">文法正確性</span>
+              <span id="score-grammar" class="font-bold text-slate-100">0/25</span>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-grammar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">語法・語彙</span>
+              <span id="score-vocab" class="font-bold text-slate-100">0/25</span>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-vocab" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">文脈・論理</span>
+              <span id="score-logic" class="font-bold text-slate-100">0/25</span>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-logic" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">レベル達成度</span>
+              <span id="score-level" class="font-bold text-slate-100">0/25</span>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-level" class="h-full bg-purple-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 良かった点 & 減点ポイントと具体的解説 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-emerald-950/25 border border-emerald-800/40 rounded-xl p-4 space-y-1.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            評価できる点（良かった表現）
+          </h3>
+          <p id="praise-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div class="bg-rose-950/25 border border-rose-800/40 rounded-xl p-4 space-y-1.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            減点ポイントと具体的な解説
+          </h3>
+          <p id="deduction-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- 4. 3段階リライト添削 -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">3段階リライト添削（表現の比較学習）</h3>
+          <span class="h-px flex-1 bg-slate-800"></span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- ① 最小限の修正 -->
+          <div class="bg-navy-950 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-sky-400">① あなたの文の最小限の修正（元の表現を活かした添削版）</span>
+              <button type="button" onclick="copyElementText('rewrite-1')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">コピー</button>
+            </div>
+            <p id="rewrite-1" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed"></p>
+            <p id="rewrite-1-desc" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+
+          <!-- ② 減点されない受験標準模範解答 -->
+          <div class="bg-navy-950 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-emerald-400">② 減点されない受験標準模範解答</span>
+              <button type="button" onclick="copyElementText('rewrite-2')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">コピー</button>
+            </div>
+            <p id="rewrite-2" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed"></p>
+            <p id="rewrite-2-desc" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+
+          <!-- ③ 難関大・ネイティブレベルの洗練表現 -->
+          <div class="bg-navy-950 border border-amber-500/35 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-amber-400">③ 難関大・ネイティブレベルの洗練表現</span>
+              <button type="button" onclick="copyElementText('rewrite-3')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">コピー</button>
+            </div>
+            <p id="rewrite-3" class="text-sm sm:text-base font-medium text-amber-100 leading-relaxed"></p>
+            <p id="rewrite-3-desc" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 次のアクションボタン -->
+      <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+        <button id="rewrite-again-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          同じ問題を書き直す
+        </button>
+        <button id="next-question-btn" type="button" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-navy-950 transition shadow-md">
+          次の問題へ進む →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 昇格認定モーダル -->
+  <div id="promotion-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-navy-900 border-2 border-amber-400 rounded-2xl max-w-md w-full p-6 sm:p-8 text-center space-y-5 gold-glow animate-fade-up">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center text-navy-950 font-serif font-bold text-3xl shadow-lg">
+        認
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold tracking-widest text-amber-400 uppercase">RANK CERTIFIED</p>
+        <h2 id="promo-modal-title" class="font-serif text-2xl font-bold text-slate-50">昇格認定達成！</h2>
+        <p id="promo-modal-body" class="text-sm text-slate-300 leading-relaxed pt-1">
+          80点以上を3問連続で獲得し、認定基準を突破しました！
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <button id="promo-stay-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          今のレベルで続ける
+        </button>
+        <button id="promo-next-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-navy-950 transition shadow-lg">
+          次のレベルへ進む
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API設定モーダル（動的モデル検出＆マルチモデルフォールバック対応） -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-navy-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-fade-up">
+      <div class="px-6 py-4 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <h2 class="font-serif font-bold text-base sm:text-lg text-slate-100">AI接続モード・Gemini APIキー設定</h2>
+        </div>
+        <button id="close-api-btn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition" aria-label="閉じる">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <!-- 外部APIキー利用トグルスイッチ -->
+        <div class="bg-navy-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-4">
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-100">外部APIキーを使う（GitHub Pages用）</div>
+            <div id="mode-description-text" class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+              現在：OFF（チャット内プレビュー内蔵AIモードで動作）
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="use-external-api-toggle" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+          </label>
+        </div>
+
+        <!-- 外部APIキー入力＆動的モデル検出エリア -->
+        <div id="external-api-fields" class="space-y-3.5 transition-opacity duration-200">
+          <div class="space-y-1.5">
+            <label for="api-key-input" class="block text-xs font-bold text-slate-200">自分のGemini APIキー（AIza...）</label>
+            <div class="relative flex items-center">
+              <input
+                id="api-key-input"
+                type="password"
+                placeholder="AIzaSy..."
+                autocomplete="off"
+                class="w-full bg-navy-950 border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 rounded-xl pl-3.5 pr-16 py-2.5 text-sm text-slate-100 placeholder-slate-600 outline-none font-mono"
+              />
+              <button id="toggle-api-visibility-btn" type="button" class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-200 bg-slate-800/80">
+                表示
+              </button>
+            </div>
+          </div>
+
+          <!-- 接続テスト＆利用可能モデル自動取得ボタン -->
+          <div class="space-y-2">
+            <button id="test-discover-models-btn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/50 transition flex items-center justify-center gap-2 disabled:opacity-50">
+              <svg id="discover-spinner" class="hidden w-4 h-4 animate-spin text-sky-300" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <svg id="discover-icon" class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="discover-btn-label">接続テスト＆利用可能モデルを自動取得</span>
+            </button>
+
+            <!-- 検出結果メッセージ -->
+            <div id="discover-result-box" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+          </div>
+
+          <!-- 使用モデルの選択ドロップダウン -->
+          <div class="space-y-1.5">
+            <label for="model-select" class="block text-xs font-bold text-slate-200">使用モデル（404自動フォールバック搭載）</label>
+            <select id="model-select" class="w-full bg-navy-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 outline-none font-mono">
+              <option value="auto">自動選択（推奨・利用可能モデルを自動検出してフォールバック）</option>
+            </select>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              ※「自動選択」にしておくと、あなたのAPIキーで利用可能な最新モデルを自動検出し、万一404が返っても次の有効なモデルへ自動切替します。
+            </p>
+          </div>
+
+          <div class="bg-emerald-950/30 border border-emerald-700/40 rounded-xl p-3 text-xs text-emerald-200 leading-relaxed flex items-start gap-2">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>APIキーはお使いのブラウザ内（<strong>localStorage</strong>）にのみ保存され、HTMLコードやGitHubには一切保存されません。</span>
+          </div>
+
+          <div class="bg-navy-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-amber-400">APIキーの取得方法（Google AI Studio）</div>
+            <ol class="list-decimal list-inside space-y-0.5 text-slate-400">
+              <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Google AI Studio</a> にGoogleアカウントでログイン</li>
+              <li>「APIキーを作成（Create API key）」をクリックしてキーを発行</li>
+              <li>キーを貼り付けて「接続テスト＆利用可能モデルを自動取得」→「設定を保存する」を押す</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 shrink-0">
+        <button id="clear-api-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-950/50 border border-rose-800/50 transition">
+          キーを削除
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancel-api-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            キャンセル
+          </button>
+          <button id="save-api-btn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-navy-950 shadow-md transition">
+            設定を保存する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 復習帳モーダル -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-navy-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-serif font-bold text-base sm:text-lg text-slate-100">復習帳（解答履歴・3段階添削記録）</h2>
+          <span id="review-modal-count" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0件</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="review-filter-level" class="bg-navy-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+            <option value="all">すべてのレベル</option>
+            <option value="1">Lv.1 基礎入門</option>
+            <option value="2">Lv.2 共通テスト・高2</option>
+            <option value="3">Lv.3 地方国公立・GMARCH</option>
+            <option value="4">Lv.4 旧帝大・早慶</option>
+            <option value="5">Lv.5 最難関国立・東大京大</option>
+          </select>
+          <button id="close-review-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition" aria-label="閉じる">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="review-list-container" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <p class="text-sm text-slate-400 text-center py-10">まだ解答履歴がありません。問題を提出すると自動で復習帳に保存されます。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-area" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 5段階レベル定義 & 厳選プリセット問題データ
+    // =========================================================================
+    const LEVELS_DATA = [
+      {
+        id: 1,
+        code: 'Lv.1',
+        name: '基礎入門',
+        rankName: '五級（中1〜中2基礎）',
+        targetDesc: '中1〜中2：基本時制・助動詞・不定詞/動名詞の短文',
+        gradingCriteria: '中学1〜2年基礎レベル。語順・三単現・基本時制・単数複数の正確さを重視して採点する。',
+        presets: [
+          {
+            id: 'L1-01',
+            topic: '助動詞・未来表現',
+            prompt: '私は明日、図書館で英語を勉強するつもりです。',
+            condition: '',
+            hint: '「〜するつもりです」は will または be going to を使います。「図書館で」は in the library または at the library と表現します。'
+          },
+          {
+            id: 'L1-02',
+            topic: '不定詞（名詞的用法）',
+            prompt: '毎日朝食を食べることは、私たちにとって大切です。',
+            condition: '',
+            hint: 'It is important for 人 to 〜 の構文、または Eating breakfast every day を主語にして組み立てましょう。'
+          },
+          {
+            id: 'L1-03',
+            topic: '過去進行形・接続詞',
+            prompt: '私が家に帰ったとき、母は夕食を作っていました。',
+            condition: '',
+            hint: '「〜したとき」は When I came [got] home, ... とし、その時点で進行中だった動作は過去進行形（was cooking）にします。'
+          },
+          {
+            id: 'L1-04',
+            topic: '動名詞・前置詞',
+            prompt: '私の兄は音楽を聴きながら走ることを楽しんでいます。',
+            condition: '',
+            hint: 'enjoy の後ろは動名詞（-ing）をとります。「〜しながら」は while listening to music と表現できます。'
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: 'Lv.2',
+        name: '共通テスト・高2',
+        rankName: '三級（共通テスト・高2標準）',
+        targetDesc: '高2〜共通テスト：関係代名詞・分詞・比較・受動態・仮定法基本',
+        gradingCriteria: '高校2年〜共通テスト標準レベル。関係詞や分詞の修飾位置、現在完了と過去形の使い分け、比較や受動態の語法を基準に採点する。',
+        presets: [
+          {
+            id: 'L2-01',
+            topic: '関係代名詞',
+            prompt: '私たちが昨日訪れた博物館は、100年以上前に建てられました。',
+            condition: '',
+            hint: '「私たちが昨日訪れた博物館」は The museum (which/that) we visited yesterday とし、「建てられた」は受動態（was built）にします。'
+          },
+          {
+            id: 'L2-02',
+            topic: '現在完了（継続）',
+            prompt: '私は高校生になってからずっと、この町に住んでいます。',
+            condition: '',
+            hint: '「〜して以来ずっと」は since I became a high school student を用い、主節は現在完了形（have lived）にします。'
+          },
+          {
+            id: 'L2-03',
+            topic: '比較表現',
+            prompt: '健康ほど大切なものはないとよく言われます。',
+            condition: '',
+            hint: 'Nothing is more important than health. のような比較級を用いた表現と、It is often said that ... を組み合わせます。'
+          },
+          {
+            id: 'L2-04',
+            topic: '分詞の後置修飾',
+            prompt: '公園でベンチに座って本を読んでいる少女は、私の妹です。',
+            condition: '',
+            hint: '「〜している少女」は現在分詞を用いて The girl reading a book on a bench in the park と後ろから修飾します。'
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: 'Lv.3',
+        name: '地方国公立・GMARCH',
+        rankName: '初段（地方国公立・GMARCH）',
+        targetDesc: '地方国公立・GMARCH：無生物主語・強調構文・頻出和文英訳',
+        gradingCriteria: '地方国公立・GMARCH二次試験レベル。時制・冠詞・前置詞のミスや不自然なコロケーションを大学入試基準で減点する。',
+        presets: [
+          {
+            id: 'L3-01',
+            topic: '無生物主語構文',
+            prompt: '大雪のために、私たちは予定通り目的地に到着できなかった。',
+            condition: '',
+            hint: '無生物主語 Heavy snow prevented us from reaching our destination on schedule. を使うと自然な英文になります。'
+          },
+          {
+            id: 'L3-02',
+            topic: '強調構文',
+            prompt: '私たちが失敗から学ぶことこそが、将来の成功につながるのです。',
+            condition: '',
+            hint: '強調構文 It is what we learn from our failures that leads to future success. を活用してみましょう。'
+          },
+          {
+            id: 'L3-03',
+            topic: '仮定法過去完了',
+            prompt: 'もしあのときあなたの助言に耳を傾けていたら、同じ過ちを繰り返さなかっただろう。',
+            condition: '',
+            hint: '過去の事実に反する仮定なので、If I had listened to your advice then, I would not have repeated the same mistake. とします。'
+          },
+          {
+            id: 'L3-04',
+            topic: '形式目的語 it',
+            prompt: 'インターネットの普及により、世界中の人々と瞬時に意見交換することが容易になった。',
+            condition: '',
+            hint: 'The spread of the Internet has made it easy to exchange opinions with people all over the world instantly. の形が有効です。'
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: 'Lv.4',
+        name: '旧帝大・早慶',
+        rankName: '三段（旧帝大・早慶突破）',
+        targetDesc: '旧帝大・早慶志望：比喩や抽象表現を噛み砕く「和文和訳」和文英訳',
+        gradingCriteria: '旧帝大・早慶レベル。日本語の字面を直訳した不自然な英語は減点し、噛み砕いた「和文和訳」による論理的な英語表現を高く評価する。',
+        presets: [
+          {
+            id: 'L4-01',
+            topic: '和文和訳（慣用表現）',
+            prompt: '彼は顔が広いので、困ったときにはいつも誰かが手を差し伸べてくれる。',
+            condition: '',
+            hint: '「顔が広い」を face や wide で直訳せず、「多くの知り合いがいる（knows a lot of people / has a wide circle of acquaintances）」に和文和訳しましょう。'
+          },
+          {
+            id: 'L4-02',
+            topic: '和文和訳（抽象表現の具体化）',
+            prompt: '便利な世の中になった反面、人と人とのつながりが希薄になっていると感じる人も少なくない。',
+            condition: '',
+            hint: '「便利な世の中」→「私たちの生活はより便利になった」、「つながりが希薄になる」→「人々が互いにつながりを感じにくくなっている（feel less connected to each other）」と言い換えます。'
+          },
+          {
+            id: 'L4-03',
+            topic: '和文和訳（比喩の噛み砕き）',
+            prompt: 'ちりも積もれば山となるというように、日々の小さな努力の積み重ねがやがて大きな成果を生む。',
+            condition: '',
+            hint: 'ことわざを無理に直訳せず、「小さな努力でも毎日続ければ大きな結果につながる（Small efforts, when continued every day, will eventually lead to great results）」と論理を伝えます。'
+          },
+          {
+            id: 'L4-04',
+            topic: '和文和訳（視点の転換）',
+            prompt: '相手の立場に立って物事を考えることができれば、無用な対立の多くは避けられるはずだ。',
+            condition: '',
+            hint: '「相手の立場に立つ」は put ourselves in other people’s shoes や imagine how others feel と表現します。'
+          }
+        ]
+      },
+      {
+        id: 5,
+        code: 'Lv.5',
+        name: '最難関国立・東大京大',
+        rankName: '免許皆伝（東大・京大・一橋）',
+        targetDesc: '東大・京大・一橋：抽象度の高い和文英訳＋条件付き自由英作文',
+        gradingCriteria: '東大・京大・一橋二次試験基準。文法の厳格な減点に加え、抽象概念の的確な英語化、論理の一貫性、条件遵守を最高水準で審査する。',
+        presets: [
+          {
+            id: 'L5-01',
+            topic: '抽象和文英訳（京大・一橋型）',
+            prompt: '科学技術がいかに進歩しようとも、人間が自らの価値観を問い直し、何のために生きるのかを模索する営みそのものが不要になることはない。',
+            condition: '',
+            hint: '「営みそのもの」をそのまま訳そうとせず、the act of questioning our own values and searching for the meaning of life のように動名詞句で具体化します。'
+          },
+          {
+            id: 'L5-02',
+            topic: '条件付き自由英作文（東大・意見論述型）',
+            prompt: '「AI（人工知能）の普及は、人間の創造性を高めるか、それとも損なうか」について、あなたの立場を明確にし、理由を添えて35〜55語程度の英語で述べなさい。',
+            condition: '【条件】語数目安：35〜55語／自分の立場を第1文で明示し、具体的根拠を添えること。',
+            hint: '第1文で立場を断言（e.g., I believe AI enhances human creativity rather than harms it.）し、続く文で「単純作業から解放され本質的な発想に集中できる」などの理由を簡潔にまとめます。'
+          },
+          {
+            id: 'L5-03',
+            topic: '対比構造の抽象和文英訳',
+            prompt: '情報へのアクセスが容易になった現代においては、知識を単に記憶することよりも、複数の視点からその真偽を見極める力がいっそう求められている。',
+            condition: '',
+            hint: '「真偽を見極める力」は the ability to judge whether information is true or false from multiple perspectives のように構造化します。'
+          },
+          {
+            id: 'L5-04',
+            topic: '条件付き自由英作文（施策提案型）',
+            prompt: '「地方の過疎化対策として、若者の移住を促すために自治体が取るべき最も効果的な施策」を1つ提案し、その理由とともに40〜60語程度の英語で記述しなさい。',
+            condition: '【条件】語数目安：40〜60語／具体的な施策1つとその効果を論理的に記述すること。',
+            hint: '例：リモートワーク環境の整備（developing remote-work facilities）や住宅・子育て支援を挙げ、都市部の仕事を続けながら生活コストを下げられる利点を述べます。'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. アプリ状態 & localStorage 永続化
+    // =========================================================================
+    const STORAGE_KEY = 'eisakubun_rank_exam_v3';
+    const API_KEY_STORAGE = 'eisakubun_gemini_api_key';
+    const USE_EXTERNAL_API_STORAGE = 'eisakubun_use_external_api';
+    const SELECTED_MODEL_STORAGE = 'eisakubun_selected_model';
+    const CACHED_MODELS_STORAGE = 'eisakubun_cached_models';
+    const WORKING_ENDPOINT_STORAGE = 'eisakubun_working_endpoint';
+
+    // 優先順位付きモデルリスト（存在する現行モデル群を優先し、404時は順次フォールバック）
+    const PRIORITY_MODELS = [
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-4-hydrogen',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash'
+    ];
+
+    const appState = {
+      currentLevelId: 1,
+      presetIndexMap: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      streaks: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      certified: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      reviewHistory: [],
+      currentProblem: null,
+      isBusy: false,
+      lastFailedAction: null
+    };
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.currentLevelId) appState.currentLevelId = parsed.currentLevelId;
+        if (parsed.streaks) appState.streaks = { ...appState.streaks, ...parsed.streaks };
+        if (parsed.certified) appState.certified = { ...appState.certified, ...parsed.certified };
+        if (Array.isArray(parsed.reviewHistory)) appState.reviewHistory = parsed.reviewHistory;
+      } catch (e) {}
+    }
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          currentLevelId: appState.currentLevelId,
+          streaks: appState.streaks,
+          certified: appState.certified,
+          reviewHistory: appState.reviewHistory.slice(0, 50)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. 動的モデル取得 & マルチモデルフォールバック通信エンジン
+    // =========================================================================
+    function getSavedApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isExternalApiModeEnabled() {
+      try {
+        return localStorage.getItem(USE_EXTERNAL_API_STORAGE) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getSelectedModelPref() {
+      try {
+        return localStorage.getItem(SELECTED_MODEL_STORAGE) || 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function getCachedModels() {
+      try {
+        const raw = localStorage.getItem(CACHED_MODELS_STORAGE);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCachedModels(models) {
+      try {
+        localStorage.setItem(CACHED_MODELS_STORAGE, JSON.stringify(models));
+      } catch (e) {}
+    }
+
+    function saveWorkingEndpoint(info) {
+      try {
+        localStorage.setItem(WORKING_ENDPOINT_STORAGE, JSON.stringify(info));
+      } catch (e) {}
+    }
+
+    function getWorkingEndpoint() {
+      try {
+        const raw = localStorage.getItem(WORKING_ENDPOINT_STORAGE);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // テキスト生成用モデルかどうかを判定・優先順位ソートする
+    function filterAndSortTextModels(rawModels) {
+      const excludedKeywords = [
+        'embedding', 'aqa', 'imagen', 'veo', 'tts', 'audio', 'live', 'bisect', 'robotics', 'computer-use'
+      ];
+
+      const validIds = rawModels
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => (m.name || '').replace(/^models\//, '').trim())
+        .filter(id => {
+          if (!id || !id.toLowerCase().includes('gemini')) return false;
+          const lower = id.toLowerCase();
+          return !excludedKeywords.some(kw => lower.includes(kw));
+        });
+
+      const uniqueIds = Array.from(new Set(validIds));
+
+      uniqueIds.sort((a, b) => {
+        const idxA = PRIORITY_MODELS.indexOf(a);
+        const idxB = PRIORITY_MODELS.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        // flash系を優先
+        const flashA = a.includes('flash') ? 0 : 1;
+        const flashB = b.includes('flash') ? 0 : 1;
+        if (flashA !== flashB) return flashA - flashB;
+        return b.localeCompare(a);
+      });
+
+      return uniqueIds;
+    }
+
+    // Google APIから利用可能なモデル一覧を動的取得する（v1beta → v1 フォールバック）
+    async function fetchAvailableModelsFromApi(apiKey) {
+      const versions = ['v1beta', 'v1'];
+      let lastError = null;
+
+      for (const ver of versions) {
+        const url = `https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            let detail = '';
+            try {
+              const errJson = await res.json();
+              detail = errJson?.error?.message || '';
+            } catch (_) {}
+
+            if (res.status === 400 || res.status === 403) {
+              throw new Error(`APIキーが無効または制限されています（HTTP ${res.status}）${detail ? `: ${detail}` : ''}`);
+            }
+            lastError = new Error(`モデル一覧の取得に失敗（${ver} HTTP ${res.status}）${detail ? `: ${detail}` : ''}`);
+            continue;
+          }
+
+          const data = await res.json();
+          const modelsList = Array.isArray(data.models) ? data.models : [];
+          const sortedModels = filterAndSortTextModels(modelsList);
+          if (sortedModels.length > 0) {
+            saveCachedModels(sortedModels);
+            return { apiVersion: ver, models: sortedModels };
+          }
+        } catch (err) {
+          if (err.message.includes('APIキーが無効')) throw err;
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error('利用可能なテキスト生成モデルが見つかりませんでした。APIキーの設定を確認してください。');
+    }
+
+    // 実際にリクエストを送る候補リスト（{ version, model } の配列）を構築
+    async function buildCandidateChain(userKey) {
+      const pref = getSelectedModelPref();
+      const working = getWorkingEndpoint();
+      let cached = getCachedModels();
+
+      // キャッシュが空ならライブ取得を試みる
+      if (cached.length === 0) {
+        try {
+          const discovered = await fetchAvailableModelsFromApi(userKey);
+          cached = discovered.models;
+        } catch (e) {
+          // 取得に失敗した場合はデフォルト候補リストで試行する
+        }
+      }
+
+      const orderedModels = [];
+      if (pref && pref !== 'auto') {
+        orderedModels.push(pref);
+      }
+      if (working && working.model && !orderedModels.includes(working.model)) {
+        orderedModels.push(working.model);
+      }
+      for (const m of cached) {
+        if (!orderedModels.includes(m)) orderedModels.push(m);
+      }
+      for (const m of PRIORITY_MODELS) {
+        if (!orderedModels.includes(m)) orderedModels.push(m);
+      }
+
+      // v1beta と v1 の両方を組み合わせた候補チェーンを作成
+      const chain = [];
+      const primaryVer = (working && working.version) ? working.version : 'v1beta';
+      const secondaryVer = primaryVer === 'v1beta' ? 'v1' : 'v1beta';
+
+      for (const model of orderedModels) {
+        chain.push({ version: primaryVer, model });
+      }
+      // 上位3モデルについては別バージョン（v1 / v1beta）もフォールバックに追加
+      for (const model of orderedModels.slice(0, 3)) {
+        chain.push({ version: secondaryVer, model });
+      }
+      return chain;
+    }
+
+    // JSON出力モード非対応モデル（特にv1や一部旧モデル）に備えたペイロード調整
+    function adaptPayloadForEndpoint(basePayload, version) {
+      if (version === 'v1') {
+        // v1 APIでは systemInstruction や responseSchema が400になる場合があるため、プロンプトに統合
+        const cloned = JSON.parse(JSON.stringify(basePayload));
+        const sysText = cloned.systemInstruction?.parts?.[0]?.text || '';
+        if (sysText && cloned.contents?.[0]?.parts?.[0]) {
+          cloned.contents[0].parts[0].text = `${sysText}\n\n${cloned.contents[0].parts[0].text}\n\n※必ず有効なJSONオブジェクトのみを出力してください（マークダウンの\`\`\`json等は不要です）。`;
+        }
+        delete cloned.systemInstruction;
+        if (cloned.generationConfig) {
+          delete cloned.generationConfig.responseMimeType;
+          delete cloned.generationConfig.responseSchema;
+        }
+        return cloned;
+      }
+      return basePayload;
+    }
+
+    // メインのGemini JSONリクエスト関数（プレビュー内蔵AI & 外部API 404完全フォールバック両対応）
+    async function requestGeminiJson(payload) {
+      const useExternal = isExternalApiModeEnabled();
+
+      // モードA：プレビュー内蔵AIモード（GEM_PREVIEW）
+      if (!useExternal) {
+        const apiKey = "";
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        let delayMs = 1000;
+
+        for (let attempt = 0; attempt <= 2; attempt++) {
+          try {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              if (response.status === 400 || response.status === 403 || response.status === 404) {
+                throw new Error(`プレビュー内蔵AIとの通信が制限されています（HTTP ${response.status}）。GitHub Pagesや外部ブラウザで開いている場合は、右上の「API設定」から「外部APIキーを使う」をONにしてご自身のAPIキーを設定してください。`);
+              }
+              throw new Error(`サーバー通信エラー（HTTP ${response.status}）`);
+            }
+
+            const data = await response.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('AIからの応答が空でした。');
+            const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+            return JSON.parse(cleaned);
+          } catch (err) {
+            if (attempt === 2 || err.message.includes('外部APIキーを使う')) {
+              if (err instanceof TypeError) {
+                throw new Error('ネットワーク接続エラーが発生しました。外部ブラウザでご利用中の場合は「API設定」から外部APIキーを設定してください。');
+              }
+              throw err;
+            }
+            await new Promise(r => setTimeout(r, delayMs));
+            delayMs *= 2;
+          }
+        }
+      }
+
+      // モードB：外部APIキーモード（GitHub Pages / ローカルブラウザ用・動的モデル検出＆404自動フォールバック）
+      const userKey = getSavedApiKey();
+      if (!userKey) {
+        const missingErr = new Error('「外部APIキーを使う」がONになっていますが、APIキーが未入力です。右上の「API設定」からご自身のGemini APIキーを入力・保存してください。');
+        missingErr.isApiKeyMissing = true;
+        throw missingErr;
+      }
+
+      let chain = await buildCandidateChain(userKey);
+      let refreshedListOnce = false;
+      const triedModels = [];
+
+      for (let i = 0; i < chain.length; i++) {
+        const { version, model } = chain[i];
+        triedModels.push(`${model}(${version})`);
+        updateLoadingSubText(`モデル [${model}] (${version}) で応答を取得中...`);
+
+        const url = `https://generativelanguage.googleapis.com/${version}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(userKey)}`;
+        const bodyPayload = adaptPayloadForEndpoint(payload, version);
+
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyPayload)
+          });
+
+          if (!response.ok) {
+            let apiErrMsg = '';
+            try {
+              const errBody = await response.json();
+              apiErrMsg = errBody?.error?.message || '';
+            } catch (_) {}
+
+            // 403 / APIキー無効エラーはモデルを変えても直らないため即通知
+            if (response.status === 403 || apiErrMsg.toLowerCase().includes('api key not valid')) {
+              throw new Error(`APIキーが無効またはアクセス権限がありません（HTTP ${response.status}）。Google AI Studioで正しいAPIキーを確認してください。\n詳細: ${apiErrMsg}`);
+            }
+
+            // 429 レート制限エラー
+            if (response.status === 429) {
+              throw new Error(`APIのリクエスト上限（HTTP 429）に達しました。1分ほど待ってから再試行するか、API設定で別のモデルを選択してください。`);
+            }
+
+            // 404（モデル未存在）または 400（該当モデルがJSON設定等非対応）の場合は次のモデルへ自動フォールバック
+            if (response.status === 404 || response.status === 400) {
+              // 最初の404時にまだモデル一覧を再取得していなければ、最新モデル一覧を再取得してチェーンを再構築
+              if (response.status === 404 && !refreshedListOnce) {
+                refreshedListOnce = true;
+                try {
+                  const fresh = await fetchAvailableModelsFromApi(userKey);
+                  if (fresh.models.length > 0) {
+                    const freshChain = fresh.models.map(m => ({ version: fresh.apiVersion, model: m }));
+                    // 未試行のモデルを先頭に追加
+                    for (let k = freshChain.length - 1; k >= 0; k--) {
+                      const cand = freshChain[k];
+                      if (!triedModels.includes(`${cand.model}(${cand.version})`)) {
+                        chain.splice(i + 1, 0, cand);
+                      }
+                    }
+                  }
+                } catch (_) {}
+              }
+              continue;
+            }
+
+            throw new Error(`サーバー通信エラー（HTTP ${response.status}）: ${apiErrMsg}`);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            continue;
+          }
+
+          const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+
+          // 成功したモデルとAPIバージョンをキャッシュして次回以降即座に使えるようにする
+          saveWorkingEndpoint({ version, model });
+          updateApiButtonStatus();
+          return parsed;
+
+        } catch (err) {
+          if (err.message.includes('APIキーが無効') || err.message.includes('リクエスト上限')) {
+            throw err;
+          }
+          if (err instanceof TypeError) {
+            throw new Error('ネットワーク通信エラーが発生しました。インターネット接続またはブラウザの通信制限を確認してください。');
+          }
+          // JSONパース失敗や個別モデルの失敗は次のフォールバックモデルへ継続
+          if (i === chain.length - 1) {
+            throw err;
+          }
+        }
+      }
+
+      throw new Error(`利用可能なGeminiモデルが見つかりませんでした（すべて404または非対応）。\n試行したモデル: ${triedModels.slice(0, 6).join(', ')}\n「API設定・モデル確認を開く」から「接続テスト＆利用可能モデルを自動取得」を実行してください。`);
+    }
+
+    function updateLoadingSubText(text) {
+      const el = document.getElementById('loading-sub');
+      if (el) el.textContent = text;
+    }
+
+    // =========================================================================
+    // 4. API設定モーダル UI & 接続テスト処理
+    // =========================================================================
+    function updateApiButtonStatus() {
+      const useExternal = isExternalApiModeEnabled();
+      const key = getSavedApiKey();
+      const working = getWorkingEndpoint();
+      const btn = document.getElementById('open-api-btn');
+      const icon = document.getElementById('api-status-icon');
+      const label = document.getElementById('api-status-label');
+      if (!btn || !icon || !label) return;
+
+      if (useExternal) {
+        if (key) {
+          btn.className = 'px-3 py-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-200 border border-emerald-500/50 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold';
+          icon.className = 'w-4 h-4 text-emerald-400 shrink-0';
+          label.textContent = working && working.model ? `外部API (${working.model})` : '外部API稼働中';
+        } else {
+          btn.className = 'px-3 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/50 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold';
+          icon.className = 'w-4 h-4 text-rose-400 shrink-0';
+          label.textContent = 'APIキー未入力';
+        }
+      } else {
+        btn.className = 'px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium';
+        icon.className = 'w-4 h-4 text-amber-400 shrink-0';
+        label.textContent = 'API設定';
+      }
+    }
+
+    function populateModelSelectDropdown(models, selectedValue) {
+      const select = document.getElementById('model-select');
+      select.innerHTML = '<option value="auto">自動選択（推奨・利用可能モデルを自動検出してフォールバック）</option>';
+      models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+      });
+      if (selectedValue && (selectedValue === 'auto' || models.includes(selectedValue))) {
+        select.value = selectedValue;
+      } else {
+        select.value = 'auto';
+      }
+    }
+
+    function syncApiModalFieldsUI() {
+      const toggle = document.getElementById('use-external-api-toggle');
+      const desc = document.getElementById('mode-description-text');
+      const fields = document.getElementById('external-api-fields');
+      if (toggle.checked) {
+        desc.textContent = '現在：ON（GitHub Pages・外部ブラウザ用の自分のAPIキーを使用）';
+        desc.className = 'text-[11px] sm:text-xs text-amber-300 leading-relaxed font-medium';
+        fields.classList.remove('opacity-50');
+      } else {
+        desc.textContent = '現在：OFF（チャット内プレビュー内蔵AIモードで動作）';
+        desc.className = 'text-[11px] sm:text-xs text-slate-400 leading-relaxed';
+        fields.classList.add('opacity-50');
+      }
+    }
+
+    function openApiModal() {
+      const modal = document.getElementById('api-modal');
+      const input = document.getElementById('api-key-input');
+      const toggle = document.getElementById('use-external-api-toggle');
+
+      input.type = 'password';
+      document.getElementById('toggle-api-visibility-btn').textContent = '表示';
+      input.value = getSavedApiKey();
+      toggle.checked = isExternalApiModeEnabled();
+      syncApiModalFieldsUI();
+
+      const cached = getCachedModels();
+      populateModelSelectDropdown(cached.length > 0 ? cached : PRIORITY_MODELS, getSelectedModelPref());
+
+      const resBox = document.getElementById('discover-result-box');
+      const working = getWorkingEndpoint();
+      if (working && working.model && isExternalApiModeEnabled()) {
+        resBox.className = 'rounded-xl p-3 text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-200';
+        resBox.textContent = `現在の有効モデル: ${working.model}（API: ${working.version}）`;
+        resBox.classList.remove('hidden');
+      } else {
+        resBox.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('api-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleDiscoverModelsClick() {
+      const rawKey = document.getElementById('api-key-input').value.trim();
+      const resBox = document.getElementById('discover-result-box');
+      const btn = document.getElementById('test-discover-models-btn');
+      const spinner = document.getElementById('discover-spinner');
+      const icon = document.getElementById('discover-icon');
+      const label = document.getElementById('discover-btn-label');
+
+      if (!rawKey) {
+        resBox.className = 'rounded-xl p-3 text-xs leading-relaxed bg-rose-950/50 border border-rose-500/50 text-rose-200';
+        resBox.textContent = '先に上の入力欄へご自身のGemini APIキー（AIza...）を貼り付けてください。';
+        resBox.classList.remove('hidden');
+        document.getElementById('api-key-input').focus();
+        return;
+      }
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      icon.classList.add('hidden');
+      label.textContent = 'Google APIへ接続して利用可能モデルを取得中...';
+      resBox.classList.add('hidden');
+
+      try {
+        const { apiVersion, models } = await fetchAvailableModelsFromApi(rawKey);
+        populateModelSelectDropdown(models, 'auto');
+        saveWorkingEndpoint({ version: apiVersion, model: models[0] });
+
+        // 自動的に外部APIトグルもONにする
+        document.getElementById('use-external-api-toggle').checked = true;
+        syncApiModalFieldsUI();
+
+        resBox.className = 'rounded-xl p-3 text-xs leading-relaxed bg-emerald-950/50 border border-emerald-500/50 text-emerald-200';
+        resBox.innerHTML = `<strong>接続成功！</strong>（API: ${escapeHtml(apiVersion)}）<br>${models.length}個のテキスト生成モデルを検出しました。<br>最優先モデル: <span class="font-mono font-bold text-amber-300">${escapeHtml(models[0])}</span>`;
+        resBox.classList.remove('hidden');
+      } catch (err) {
+        resBox.className = 'rounded-xl p-3 text-xs leading-relaxed bg-rose-950/50 border border-rose-500/50 text-rose-200';
+        resBox.textContent = err.message;
+        resBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        icon.classList.remove('hidden');
+        label.textContent = '接続テスト＆利用可能モデルを自動取得';
+      }
+    }
+
+    // プレビュー画面外（GitHub Pages等）で開かれた際に案内バナーを表示する判定
+    function checkExternalHostEnvironment() {
+      const host = window.location.hostname || '';
+      const protocol = window.location.protocol || '';
+      const isExternalHost =
+        protocol === 'file:' ||
+        host.endsWith('github.io') ||
+        (host !== '' && !host.includes('googleusercontent') && !host.includes('webcontainer') && window.self === window.top);
+
+      if (isExternalHost && !getSavedApiKey()) {
+        const banner = document.getElementById('external-host-banner');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. UIレンダリング & 問題表示ロジック
+    // =========================================================================
+    function getLevelConfig(levelId) {
+      return LEVELS_DATA.find(l => l.id === levelId) || LEVELS_DATA[0];
+    }
+
+    function renderLevelTabs() {
+      const container = document.getElementById('level-tabs-grid');
+      container.innerHTML = '';
+
+      LEVELS_DATA.forEach(lvl => {
+        const isSelected = lvl.id === appState.currentLevelId;
+        const isCertified = appState.certified[lvl.id];
+        const streak = appState.streaks[lvl.id] || 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => switchLevel(lvl.id);
+        btn.className = [
+          'text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between',
+          isSelected
+            ? 'bg-navy-800 border-amber-400 shadow-md shadow-amber-500/10 ring-1 ring-amber-400/40'
+            : 'bg-navy-900 border-slate-800 hover:border-slate-600 hover:bg-navy-800/60'
+        ].join(' ');
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-xs font-bold ${isSelected ? 'text-amber-400' : 'text-slate-400'}">${lvl.code}</span>
+            ${isCertified
+              ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">認定済</span>'
+              : `<span class="text-[10px] font-mono text-slate-500">${streak}/3</span>`
+            }
+          </div>
+          <div class="font-bold text-xs sm:text-sm ${isSelected ? 'text-slate-50' : 'text-slate-300'} leading-tight">
+            ${lvl.name}
+          </div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function updateHeaderUI() {
+      const lvl = getLevelConfig(appState.currentLevelId);
+      const streak = appState.streaks[lvl.id] || 0;
+
+      let highestCert = null;
+      for (let i = LEVELS_DATA.length - 1; i >= 0; i--) {
+        if (appState.certified[LEVELS_DATA[i].id]) {
+          highestCert = LEVELS_DATA[i];
+          break;
+        }
+      }
+
+      const rankBadge = document.getElementById('current-rank-badge');
+      if (highestCert) {
+        rankBadge.textContent = `認定段位：${highestCert.rankName}`;
+        rankBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50';
+      } else {
+        rankBadge.textContent = `挑戦中：${lvl.rankName}`;
+        rankBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      const dots = document.getElementById('streak-gauge').querySelectorAll('span');
+      dots.forEach((dot, i) => {
+        dot.className = i < streak
+          ? 'w-5 h-2 rounded-full bg-amber-400 shadow-sm shadow-amber-400/70 transition-all duration-300'
+          : 'w-5 h-2 rounded-full bg-slate-700 transition-all duration-300';
+      });
+      document.getElementById('streak-count-label').textContent = `${streak}/3`;
+
+      document.getElementById('review-count-badge').textContent = appState.reviewHistory.length;
+      document.getElementById('review-modal-count').textContent = `${appState.reviewHistory.length}件`;
+      document.getElementById('level-summary-text').textContent = lvl.targetDesc;
+    }
+
+    function switchLevel(levelId) {
+      if (appState.isBusy) return;
+      appState.currentLevelId = levelId;
+      saveStateToStorage();
+      renderLevelTabs();
+      updateHeaderUI();
+      loadPresetQuestion(levelId, false);
+    }
+
+    function loadPresetQuestion(levelId, moveNext = false) {
+      const lvl = getLevelConfig(levelId);
+      if (moveNext) {
+        appState.presetIndexMap[levelId] = (appState.presetIndexMap[levelId] + 1) % lvl.presets.length;
+      }
+      const idx = appState.presetIndexMap[levelId];
+      const q = lvl.presets[idx];
+      setActiveQuestion({
+        ...q,
+        isAiGenerated: false
+      });
+    }
+
+    function setActiveQuestion(question) {
+      appState.currentProblem = question;
+      const lvl = getLevelConfig(appState.currentLevelId);
+
+      document.getElementById('card-level-badge').textContent = `${lvl.code} ${lvl.name}`;
+      document.getElementById('card-topic-badge').textContent = question.topic;
+      document.getElementById('card-origin-badge').textContent = question.isAiGenerated ? 'AI新作オリジナルお題' : '厳選プリセット問題';
+      document.getElementById('card-problem-id').textContent = `#${question.id}`;
+      document.getElementById('card-prompt-text').textContent = question.prompt;
+
+      const condBox = document.getElementById('card-condition-box');
+      if (question.condition && question.condition.trim() !== '') {
+        condBox.textContent = question.condition;
+        condBox.classList.remove('hidden');
+      } else {
+        condBox.classList.add('hidden');
+      }
+
+      document.getElementById('hint-panel').classList.add('hidden');
+      document.getElementById('hint-toggle-label').textContent = '出題のポイント・ヒントを表示する';
+      document.getElementById('hint-text').textContent = question.hint || '主語と動詞を明確にし、時制と語法に注意して組み立てましょう。';
+
+      const inputEl = document.getElementById('english-input');
+      inputEl.value = '';
+      updateCounters();
+      hideErrorBox();
+      document.getElementById('result-card').classList.add('hidden');
+    }
+
+    function updateCounters() {
+      const raw = document.getElementById('english-input').value;
+      const trimmed = raw.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      document.getElementById('word-counter').textContent = words;
+      document.getElementById('char-counter').textContent = raw.length;
+    }
+
+    function setBusyState(isBusy, loadingTitle = '') {
+      appState.isBusy = isBusy;
+      document.getElementById('grade-btn').disabled = isBusy;
+      document.getElementById('generate-ai-btn').disabled = isBusy;
+      document.getElementById('switch-preset-btn').disabled = isBusy;
+
+      const loadingBox = document.getElementById('loading-box');
+      if (isBusy) {
+        document.getElementById('loading-title').textContent = loadingTitle;
+        document.getElementById('loading-sub').textContent = '文法・語法・文脈の自然さ・レベル適合度を分析中';
+        loadingBox.classList.remove('hidden');
+        hideErrorBox();
+      } else {
+        loadingBox.classList.add('hidden');
+      }
+    }
+
+    function showErrorBox(message, retryCallback) {
+      appState.lastFailedAction = retryCallback;
+      document.getElementById('error-detail-text').textContent = message;
+      document.getElementById('error-box').classList.remove('hidden');
+    }
+
+    function hideErrorBox() {
+      document.getElementById('error-box').classList.add('hidden');
+      appState.lastFailedAction = null;
+    }
+
+    // =========================================================================
+    // 6. AI採点・添削機能
+    // =========================================================================
+    async function executeGrading() {
+      if (appState.isBusy) return;
+      const userEnglish = document.getElementById('english-input').value.trim();
+      if (!userEnglish) {
+        showToast('英文を入力してから「採点する」を押してください。', 'warning');
+        document.getElementById('english-input').focus();
+        return;
+      }
+
+      const lvl = getLevelConfig(appState.currentLevelId);
+      const q = appState.currentProblem;
+
+      document.getElementById('result-card').classList.add('hidden');
+      setBusyState(true, `AI試験官が【${lvl.code} ${lvl.name}】の入試基準で厳格に採点中...`);
+
+      const systemInstruction = `あなたは日本の大学受験指導および国公立・難関私大二次試験の英作文採点に精通したプロの英語試験官です。
+受験生の英文を指定されたレベルの基準で厳格かつ丁寧に採点し、必ず指定のJSON形式で日本語のフィードバックを返してください。
+模範解答と表現が異なっていても、文法・語法が正しく自然で、お題の意味・条件を満たしていれば高得点〜満点を与えてください。`;
+
+      const promptText = `【選択レベル】: ${lvl.code} ${lvl.name}（${lvl.targetDesc}）
+【採点基準】: ${lvl.gradingCriteria}
+【出題トピック】: ${q.topic}
+【日本語お題】: ${q.prompt}
+${q.condition ? `【出題条件】: ${q.condition}\n` : ''}【受験生の解答英文】:
+${userEnglish}
+
+上記を100点満点（4観点×各25点満点の合計）で採点し、総評、良かった点、減点ポイントと具体的解説、そして3段階リライト添削を返してください。
+必ず以下のJSONキー構造で出力してください：
+{
+  "totalScore": 0〜100の整数,
+  "grammarScore": 0〜25の整数,
+  "vocabScore": 0〜25の整数,
+  "logicScore": 0〜25の整数,
+  "levelScore": 0〜25の整数,
+  "headline": "採点結果の一言総評",
+  "praise": "良かった点・評価できる表現の解説",
+  "deductions": "減点ポイントと具体的な解説",
+  "rewriteMinimal": "①あなたの文の最小限の修正",
+  "rewriteMinimalDesc": "①の修正ポイントの簡潔な説明",
+  "rewriteStandard": "②減点されない受験標準模範解答",
+  "rewriteStandardDesc": "②の重要構文・語法の解説",
+  "rewriteAdvanced": "③難関大・ネイティブレベルの洗練表現",
+  "rewriteAdvancedDesc": "③の洗練表現・和文和訳のポイント解説"
+}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              totalScore: { type: "INTEGER" },
+              grammarScore: { type: "INTEGER" },
+              vocabScore: { type: "INTEGER" },
+              logicScore: { type: "INTEGER" },
+              levelScore: { type: "INTEGER" },
+              headline: { type: "STRING" },
+              praise: { type: "STRING" },
+              deductions: { type: "STRING" },
+              rewriteMinimal: { type: "STRING" },
+              rewriteMinimalDesc: { type: "STRING" },
+              rewriteStandard: { type: "STRING" },
+              rewriteStandardDesc: { type: "STRING" },
+              rewriteAdvanced: { type: "STRING" },
+              rewriteAdvancedDesc: { type: "STRING" }
+            },
+            required: [
+              "totalScore", "grammarScore", "vocabScore", "logicScore", "levelScore",
+              "headline", "praise", "deductions",
+              "rewriteMinimal", "rewriteMinimalDesc",
+              "rewriteStandard", "rewriteStandardDesc",
+              "rewriteAdvanced", "rewriteAdvancedDesc"
+            ]
+          }
+        }
+      };
+
+      try {
+        const result = await requestGeminiJson(payload);
+        setBusyState(false);
+        applyGradingResult(result, userEnglish);
+      } catch (err) {
+        setBusyState(false);
+        showErrorBox(err.message, executeGrading);
+        if (err.isApiKeyMissing) {
+          openApiModal();
+        }
+      }
+    }
+
+    function applyGradingResult(res, userEnglish) {
+      const lvl = getLevelConfig(appState.currentLevelId);
+      const score = Math.max(0, Math.min(100, Number(res.totalScore) || 0));
+      const passed = score >= 80;
+
+      let justCertified = false;
+      if (passed) {
+        appState.streaks[lvl.id] = (appState.streaks[lvl.id] || 0) + 1;
+        if (appState.streaks[lvl.id] >= 3) {
+          if (!appState.certified[lvl.id]) {
+            appState.certified[lvl.id] = true;
+            justCertified = true;
+          }
+          appState.streaks[lvl.id] = 3;
+        }
+      } else {
+        appState.streaks[lvl.id] = 0;
+      }
+
+      appState.reviewHistory.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        levelId: lvl.id,
+        levelCode: lvl.code,
+        levelName: lvl.name,
+        topic: appState.currentProblem.topic,
+        prompt: appState.currentProblem.prompt,
+        condition: appState.currentProblem.condition || '',
+        hint: appState.currentProblem.hint || '',
+        userEnglish: userEnglish,
+        score: score,
+        headline: res.headline,
+        deductions: res.deductions,
+        rewriteMinimal: res.rewriteMinimal,
+        rewriteStandard: res.rewriteStandard,
+        rewriteAdvanced: res.rewriteAdvanced
+      });
+
+      saveStateToStorage();
+      renderLevelTabs();
+      updateHeaderUI();
+      renderResultCard(res, score, passed, userEnglish);
+
+      if (justCertified) {
+        openPromotionModal(lvl);
+      }
+    }
+
+    function renderResultCard(res, score, passed, userEnglish) {
+      const lvl = getLevelConfig(appState.currentLevelId);
+      const card = document.getElementById('result-card');
+
+      const badgeBox = document.getElementById('score-badge-box');
+      const scoreVal = document.getElementById('score-value');
+      scoreVal.textContent = score;
+
+      if (score >= 80) {
+        badgeBox.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-navy-950 border-2 border-amber-400 flex flex-col items-center justify-center shrink-0 shadow-lg shadow-amber-500/15';
+        scoreVal.className = 'text-3xl sm:text-4xl font-bold text-amber-400';
+      } else if (score >= 60) {
+        badgeBox.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-navy-950 border-2 border-sky-400 flex flex-col items-center justify-center shrink-0';
+        scoreVal.className = 'text-3xl sm:text-4xl font-bold text-sky-400';
+      } else {
+        badgeBox.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-navy-950 border-2 border-rose-400 flex flex-col items-center justify-center shrink-0';
+        scoreVal.className = 'text-3xl sm:text-4xl font-bold text-rose-400';
+      }
+
+      const passBadge = document.getElementById('pass-fail-badge');
+      const streakText = document.getElementById('streak-feedback-text');
+      const streak = appState.streaks[lvl.id];
+
+      if (passed) {
+        passBadge.textContent = '合格（80点以上・連続記録 +1）';
+        passBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        streakText.textContent = appState.certified[lvl.id]
+          ? `★ ${lvl.rankName} 認定済み！`
+          : `昇格認定まであと ${3 - streak} 問連続！`;
+      } else {
+        passBadge.textContent = '不合格（80点未満・連続記録リセット）';
+        passBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        streakText.textContent = '3段階添削を確認して再挑戦しましょう';
+      }
+
+      document.getElementById('overall-comment-title').textContent = res.headline;
+      document.getElementById('submitted-answer-echo').textContent = `“${userEnglish}”`;
+
+      const updateMeter = (key, rawVal) => {
+        const val = Math.max(0, Math.min(25, Number(rawVal) || 0));
+        document.getElementById(`score-${key}`).textContent = `${val}/25`;
+        document.getElementById(`bar-${key}`).style.width = `${(val / 25) * 100}%`;
+      };
+      updateMeter('grammar', res.grammarScore);
+      updateMeter('vocab', res.vocabScore);
+      updateMeter('logic', res.logicScore);
+      updateMeter('level', res.levelScore);
+
+      document.getElementById('praise-text').textContent = res.praise;
+      document.getElementById('deduction-text').textContent = res.deductions;
+
+      document.getElementById('rewrite-1').textContent = res.rewriteMinimal;
+      document.getElementById('rewrite-1-desc').textContent = res.rewriteMinimalDesc;
+
+      document.getElementById('rewrite-2').textContent = res.rewriteStandard;
+      document.getElementById('rewrite-2-desc').textContent = res.rewriteStandardDesc;
+
+      document.getElementById('rewrite-3').textContent = res.rewriteAdvanced;
+      document.getElementById('rewrite-3-desc').textContent = res.rewriteAdvancedDesc;
+
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // 7. AIで新作お題を生成
+    // =========================================================================
+    async function generateNewAiQuestion() {
+      if (appState.isBusy) return;
+      const lvl = getLevelConfig(appState.currentLevelId);
+
+      setBusyState(true, `【${lvl.code} ${lvl.name}】に最適化した新作お題をAIが作成中...`);
+
+      const prompt = `あなたは日本の大学受験英語の出題委員です。以下の試験レベルに完全に合致した新しい英作文問題を1問作成し、指定のJSON形式で出力してください。
+【対象レベル】: ${lvl.code} ${lvl.name}
+【出題範囲・レベル感】: ${lvl.targetDesc}
+${lvl.id === 4 ? '※Lv.4では日本語の慣用表現や抽象表現をそのまま直訳できず、英語らしい論理に噛み砕く「和文和訳」が必要な日本語文を出題してください。' : ''}
+${lvl.id === 5 ? '※Lv.5では「抽象度の高い和文英訳」または「語数目安（35〜55語程度）付きの条件付き自由英作文」のいずれかを出題してください。' : ''}
+既存の例題（${lvl.presets.map(p => p.prompt).join(' / ')}）とは異なる新しいテーマ・語彙にしてください。
+必ず以下のJSONキー構造で出力してください：
+{
+  "topic": "文法・出題形式のジャンル名",
+  "prompt": "受験生に出題する日本語の問題文",
+  "condition": "語数目安や制約条件がある場合のみ記載（なければ空文字）",
+  "hint": "出題の狙いと解答のポイント",
+  "sampleAnswer": "標準的な模範解答英文"
+}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              topic: { type: "STRING" },
+              prompt: { type: "STRING" },
+              condition: { type: "STRING" },
+              hint: { type: "STRING" },
+              sampleAnswer: { type: "STRING" }
+            },
+            required: ["topic", "prompt", "condition", "hint", "sampleAnswer"]
+          }
+        }
+      };
+
+      try {
+        const generated = await requestGeminiJson(payload);
+        setBusyState(false);
+        const randomCode = Math.floor(100 + Math.random() * 900);
+        setActiveQuestion({
+          id: `AI-${lvl.id}-${randomCode}`,
+          topic: generated.topic,
+          prompt: generated.prompt,
+          condition: generated.condition || '',
+          hint: generated.hint,
+          sampleAnswer: generated.sampleAnswer,
+          isAiGenerated: true
+        });
+        showToast(`【${lvl.code}】新しいAI新作お題を出題しました。`, 'success');
+      } catch (err) {
+        setBusyState(false);
+        showErrorBox(err.message, generateNewAiQuestion);
+        if (err.isApiKeyMissing) {
+          openApiModal();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. 昇格モーダル & 復習帳モーダル
+    // =========================================================================
+    function openPromotionModal(lvl) {
+      const modal = document.getElementById('promotion-modal');
+      document.getElementById('promo-modal-title').textContent = `【${lvl.rankName}】昇格認定！`;
+
+      const nextLvl = LEVELS_DATA.find(l => l.id === lvl.id + 1);
+      const nextBtn = document.getElementById('promo-next-btn');
+
+      if (nextLvl) {
+        document.getElementById('promo-modal-body').textContent =
+          `${lvl.code} ${lvl.name} で80点以上を3問連続達成しました！次の【${nextLvl.code} ${nextLvl.name}】に挑戦できます。`;
+        nextBtn.textContent = `${nextLvl.code} ${nextLvl.name} へ進む`;
+        nextBtn.classList.remove('hidden');
+        nextBtn.onclick = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          switchLevel(nextLvl.id);
+        };
+      } else {
+        document.getElementById('promo-modal-body').textContent =
+          `最高峰【Lv.5 最難関国立・東大京大】で80点以上を3問連続達成しました！免許皆伝の栄誉を称えます。`;
+        nextBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderReviewModal() {
+      const container = document.getElementById('review-list-container');
+      const filterVal = document.getElementById('review-filter-level')?.value || 'all';
+      const filtered = filterVal === 'all'
+        ? appState.reviewHistory
+        : appState.reviewHistory.filter(item => String(item.levelId) === filterVal);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">該当する解答履歴がありません。問題を提出すると自動で復習帳に保存されます。</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => {
+        const originalIdx = appState.reviewHistory.indexOf(item);
+        const badgeStyle = item.score >= 80
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : 'bg-slate-800 text-slate-300 border-slate-700';
+
+        return `
+          <div class="bg-navy-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-800 text-amber-400">${escapeHtml(item.levelCode)} ${escapeHtml(item.levelName)}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${item.score}点</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(item.date)}</span>
+              </div>
+              <button type="button" onclick="retryFromReview(${originalIdx})" class="text-xs font-bold px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+                この問題に再挑戦する
+              </button>
+            </div>
+
+            <p class="font-serif text-sm sm:text-base font-semibold text-slate-100">${escapeHtml(item.prompt)}</p>
+
+            <div class="bg-navy-900 border border-slate-800/90 rounded-lg p-3 text-xs space-y-1.5">
+              <div><span class="text-slate-400">あなたの解答：</span><span class="text-slate-100 font-medium">${escapeHtml(item.userEnglish)}</span></div>
+              <div><span class="text-sky-400">①最小修正：</span><span class="text-slate-200">${escapeHtml(item.rewriteMinimal)}</span></div>
+              <div><span class="text-emerald-400">②標準模範：</span><span class="text-slate-200">${escapeHtml(item.rewriteStandard)}</span></div>
+              <div><span class="text-amber-400">③洗練表現：</span><span class="text-amber-100">${escapeHtml(item.rewriteAdvanced)}</span></div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.deductions)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.retryFromReview = function(index) {
+      const item = appState.reviewHistory[index];
+      if (!item) return;
+
+      const modal = document.getElementById('review-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      appState.currentLevelId = item.levelId || 1;
+      renderLevelTabs();
+      updateHeaderUI();
+
+      setActiveQuestion({
+        id: `REV-${index + 1}`,
+        topic: item.topic || '復習問題',
+        prompt: item.prompt,
+        condition: item.condition || '',
+        hint: item.hint || '',
+        isAiGenerated: false
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('復習帳の問題をセットしました。高得点を目指しましょう！', 'info');
+    };
+
+    // =========================================================================
+    // 9. ユーティリティ & イベントリスナー登録
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.copyElementText = function(id) {
+      const text = document.getElementById(id)?.textContent || '';
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('英文をクリップボードにコピーしました。', 'success');
+      } catch (e) {
+        showToast('コピーできませんでした。', 'warning');
+      }
+      document.body.removeChild(ta);
+    };
+
+    function showToast(message, type = 'info') {
+      const area = document.getElementById('toast-area');
+      const el = document.createElement('div');
+      const styleMap = {
+        success: 'bg-navy-800 border-emerald-500/60 text-emerald-200',
+        warning: 'bg-navy-800 border-amber-500/60 text-amber-200',
+        info: 'bg-navy-800 border-amber-400/50 text-slate-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium animate-fade-up ${styleMap[type] || styleMap.info}`;
+      el.textContent = message;
+      area.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      checkExternalHostEnvironment();
+      updateApiButtonStatus();
+      renderLevelTabs();
+      updateHeaderUI();
+      loadPresetQuestion(appState.currentLevelId, false);
+
+      // API設定モーダル関連イベント
+      document.getElementById('open-api-btn').addEventListener('click', openApiModal);
+      document.getElementById('error-open-api-btn').addEventListener('click', openApiModal);
+      document.getElementById('close-api-btn').addEventListener('click', closeApiModal);
+      document.getElementById('cancel-api-btn').addEventListener('click', closeApiModal);
+      document.getElementById('test-discover-models-btn').addEventListener('click', handleDiscoverModelsClick);
+
+      document.getElementById('use-external-api-toggle').addEventListener('change', syncApiModalFieldsUI);
+
+      document.getElementById('toggle-api-visibility-btn').addEventListener('click', () => {
+        const input = document.getElementById('api-key-input');
+        const btn = document.getElementById('toggle-api-visibility-btn');
+        if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '隠す';
+        } else {
+          input.type = 'password';
+          btn.textContent = '表示';
+        }
+      });
+
+      document.getElementById('save-api-btn').addEventListener('click', async () => {
+        const useExternal = document.getElementById('use-external-api-toggle').checked;
+        const val = document.getElementById('api-key-input').value.trim();
+        const selectedModel = document.getElementById('model-select').value;
+
+        if (useExternal && !val) {
+          showToast('外部APIキーを使う場合は、Gemini APIキーを入力してください。', 'warning');
+          document.getElementById('api-key-input').focus();
+          return;
+        }
+
+        try {
+          const prevKey = getSavedApiKey();
+          localStorage.setItem(USE_EXTERNAL_API_STORAGE, useExternal ? 'true' : 'false');
+          localStorage.setItem(SELECTED_MODEL_STORAGE, selectedModel);
+
+          if (val) {
+            localStorage.setItem(API_KEY_STORAGE, val);
+            // キーが変更された場合、古いキャッシュをクリア
+            if (val !== prevKey) {
+              localStorage.removeItem(CACHED_MODELS_STORAGE);
+              localStorage.removeItem(WORKING_ENDPOINT_STORAGE);
+            }
+          }
+
+          if (selectedModel !== 'auto') {
+            saveWorkingEndpoint({ version: 'v1beta', model: selectedModel });
+          }
+
+          const banner = document.getElementById('external-host-banner');
+          if (banner && useExternal && val) banner.classList.add('hidden');
+
+          updateApiButtonStatus();
+          hideErrorBox();
+          closeApiModal();
+          showToast(
+            useExternal
+              ? '外部APIキー設定（自動フォールバック有効）を保存しました。'
+              : 'プレビュー内蔵AIモード（初期設定）に切り替えました。',
+            'success'
+          );
+        } catch (e) {
+          showToast('ブラウザへの保存に失敗しました。', 'warning');
+        }
+      });
+
+      document.getElementById('clear-api-btn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(API_KEY_STORAGE);
+          localStorage.removeItem(CACHED_MODELS_STORAGE);
+          localStorage.removeItem(WORKING_ENDPOINT_STORAGE);
+          localStorage.setItem(SELECTED_MODEL_STORAGE, 'auto');
+          localStorage.setItem(USE_EXTERNAL_API_STORAGE, 'false');
+        } catch (e) {}
+        document.getElementById('api-key-input').value = '';
+        document.getElementById('use-external-api-toggle').checked = false;
+        document.getElementById('discover-result-box').classList.add('hidden');
+        syncApiModalFieldsUI();
+        updateApiButtonStatus();
+        closeApiModal();
+        showToast('保存されていたAPIキーを削除し、初期モードに戻しました。', 'info');
+      });
+
+      document.getElementById('api-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'api-modal') {
+          closeApiModal();
+        }
+      });
+
+      const inputEl = document.getElementById('english-input');
+      inputEl.addEventListener('input', updateCounters);
+      inputEl.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          executeGrading();
+        }
+      });
+
+      document.getElementById('grade-btn').addEventListener('click', executeGrading);
+      document.getElementById('generate-ai-btn').addEventListener('click', generateNewAiQuestion);
+      document.getElementById('switch-preset-btn').addEventListener('click', () => {
+        loadPresetQuestion(appState.currentLevelId, true);
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        inputEl.value = '';
+        updateCounters();
+        inputEl.focus();
+      });
+
+      document.getElementById('toggle-hint-btn').addEventListener('click', () => {
+        const panel = document.getElementById('hint-panel');
+        const isHidden = panel.classList.contains('hidden');
+        if (isHidden) {
+          panel.classList.remove('hidden');
+          document.getElementById('hint-toggle-label').textContent = '出題のポイント・ヒントを隠す';
+        } else {
+          panel.classList.add('hidden');
+          document.getElementById('hint-toggle-label').textContent = '出題のポイント・ヒントを表示する';
+        }
+      });
+
+      document.getElementById('retry-action-btn').addEventListener('click', () => {
+        const fn = appState.lastFailedAction;
+        hideErrorBox();
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('rewrite-again-btn').addEventListener('click', () => {
+        document.getElementById('result-card').classList.add('hidden');
+        inputEl.focus();
+      });
+
+      document.getElementById('next-question-btn').addEventListener('click', () => {
+        loadPresetQuestion(appState.currentLevelId, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('promo-stay-btn').addEventListener('click', () => {
+        const modal = document.getElementById('promotion-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('open-review-btn').addEventListener('click', () => {
+        renderReviewModal();
+        const modal = document.getElementById('review-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('review-filter-level').addEventListener('change', renderReviewModal);
+
+      document.getElementById('close-review-btn').addEventListener('click', () => {
+        const modal = document.getElementById('review-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('review-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'review-modal') {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
